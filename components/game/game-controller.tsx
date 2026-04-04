@@ -752,10 +752,25 @@ export function GameController() {
   const handlePlayAgain = useCallback(() => {
     setRoom((prev) => {
       if (!prev) return null;
-      const updatedRoom = {
-        ...createInitialRoom(),
-        code: prev.code,
-        hostId: prev.hostId,
+      const updatedRoom: GameRoom = {
+        ...prev,
+        phase: 'lobby',
+        round: 1,
+        winner: null,
+        mafiaTarget: null,
+        doctorSave: null,
+        lastDoctorSave: null,
+        detectiveInquiry: null,
+        detectiveResult: null,
+        eliminatedPlayer: null,
+        savedByDoctor: false,
+        doppelgangerTargetChosen: false,
+        nightStep: 'mafia',
+        roleActionComplete: false,
+        showVotingResults: false,
+        messages: [
+          buildMessage('A new game has been started!', 'info'),
+        ],
         players: prev.players.map((p) => ({
           ...p,
           role: 'villager' as Role,
@@ -768,7 +783,13 @@ export function GameController() {
           hasVoted: false,
           isReady: false,
         })),
+        // Preserve all settings:
         includeDoppelganger: prev.includeDoppelganger,
+        allowMultipleDoctors: prev.allowMultipleDoctors,
+        allowMultipleDetectives: prev.allowMultipleDetectives,
+        mafiaCount: 1, // Reset to default, will be recalculated
+        doctorCount: 1,
+        detectiveCount: 1,
       };
 
       void pushHostRoom(updatedRoom).catch((error) => {
@@ -777,7 +798,8 @@ export function GameController() {
 
       return updatedRoom;
     });
-  }, [pushHostRoom]);
+  }, [pushHostRoom, buildMessage]);
+
 
   const handleDismissInheritance = useCallback(() => {
     setPendingInheritance(null);
