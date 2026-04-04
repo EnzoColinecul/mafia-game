@@ -40,6 +40,11 @@ const createInitialRoom = (): GameRoom => ({
   winner: null,
   messages: [],
   includeDoppelganger: true,
+  allowMultipleDoctors: false,
+  allowMultipleDetectives: false,
+  mafiaCount: 1,
+  doctorCount: 1,
+  detectiveCount: 1,
   doppelgangerTargetChosen: false,
   nightStep: 'mafia',
   roleActionComplete: false,
@@ -47,6 +52,7 @@ const createInitialRoom = (): GameRoom => ({
   version: 0,
   updatedAt: new Date(0).toISOString(),
 });
+
 
 export function GameController() {
   const {
@@ -63,7 +69,9 @@ export function GameController() {
   } = useRoomSync();
   const [room, setRoom] = useState<GameRoom | null>(null);
   const [currentPlayerId, setCurrentPlayerId] = useState<string | null>(null);
+  const [isRejoining, setIsRejoining] = useState(false);
   const [showHostView, setShowHostView] = useState(false);
+
   const [pendingInheritance, setPendingInheritance] = useState<{
     doppelgangerId: string;
     deadPlayerId: string;
@@ -89,17 +97,22 @@ export function GameController() {
 
     if (savedRoomCode) {
       const rejoin = async () => {
+        setIsRejoining(true);
         try {
           const remoteRoom = await fetchRoom(savedRoomCode);
           roomVersionRef.current = remoteRoom.version;
           setRoom(remoteRoom);
         } catch (e) {
           console.error('Failed to rejoin room', e);
+          localStorage.removeItem(ROOM_CODE_KEY);
+        } finally {
+          setIsRejoining(false);
         }
       };
       void rejoin();
     }
   }, [fetchRoom]);
+
 
   // Save state to localStorage
   useEffect(() => {
@@ -190,7 +203,7 @@ export function GameController() {
   );
 
   const handleCreateRoom = useCallback(
-    (hostName: string, includeDoppelganger: boolean) => {
+    (hostName: string, settings: { includeDoppelganger: boolean; allowMultipleDoctors: boolean; allowMultipleDetectives: boolean }) => {
       void (async () => {
         try {
           const playerId = `host-${Date.now()}`;
@@ -200,8 +213,13 @@ export function GameController() {
             code: generateRoomCode(),
             hostId: playerId,
             players: [], // Host is a spectator and not in the players list
-            includeDoppelganger,
+            ...settings,
+            mafiaCount: 1, // Default, will be recalculated on start
+            doctorCount: 1,
+            detectiveCount: 1,
           };
+// ... rest of handleCreateRoom
+
 
           const createdRoom = await createRoom({
             room: draftRoom,
@@ -273,18 +291,40 @@ export function GameController() {
   }, [pushHostRoom]);
 
   const assignRoles = useCallback(
-    (players: Player[], includeDoppelganger: boolean): Player[] => {
+    (
+      players: Player[],
+      settings: {
+        includeDoppelganger: boolean;
+        allowMultipleDoctors: boolean;
+        allowMultipleDetectives: boolean;
+      }
+    ): { players: Player[]; roleCounts: { mafia: number; doctor: number; detective: number } } => {
       const playerCount = players.length;
-      const mafiaCount = Math.max(1, Math.floor(playerCount / 4));
+      
+      // Mafia: range between floor(count / 6) and floor(count / 4)
+      const minMafia = Math.max(1, Math.floor(playerCount / 6));
+      const maxMafia = Math.max(1, Math.floor(playerCount / 4));
+      const actualMafiaCount = Math.floor(Math.random() * (maxMafia - minMafia + 1)) + minMafia;
+
+      // Doctors: 1, or 1-2 (random) if multiple enabled. 1-3 for larger groups
+      const docMax = settings.allowMultipleDoctors ? (playerCount >= 20 ? 3 : 2) : 1;
+      const actualDoctorCount = settings.allowMultipleDoctors 
+        ? Math.floor(Math.random() * docMax) + 1 
+        : 1;
+
+      const detMax = settings.allowMultipleDetectives ? (playerCount >= 20 ? 3 : 2) : 1;
+      const actualDetectiveCount = settings.allowMultipleDetectives 
+        ? Math.floor(Math.random() * detMax) + 1 
+        : 1;
 
       const roles: Role[] = [
-        ...Array(mafiaCount).fill('mafia' as Role),
-        'doctor' as Role,
-        'detective' as Role,
+        ...Array(actualMafiaCount).fill('mafia' as Role),
+        ...Array(actualDoctorCount).fill('doctor' as Role),
+        ...Array(actualDetectiveCount).fill('detective' as Role),
       ];
 
       // Add doppelganger if enabled and enough players
-      if (includeDoppelganger && playerCount >= 5) {
+      if (settings.includeDoppelganger && playerCount >= roles.length + 1) {
         roles.push('doppelganger' as Role);
       }
 
@@ -299,7 +339,7 @@ export function GameController() {
         [roles[i], roles[j]] = [roles[j], roles[i]];
       }
 
-      return players.map((player, index) => ({
+      const assignedPlayers = players.map((player, index) => ({
         ...player,
         role: roles[index],
         originalRole: roles[index],
@@ -307,26 +347,47 @@ export function GameController() {
         linkedPlayerId: null,
         hasSeenRole: false,
       }));
+
+      return {
+        players: assignedPlayers,
+        roleCounts: {
+          mafia: actualMafiaCount,
+          doctor: actualDoctorCount,
+          detective: actualDetectiveCount,
+        }
+      };
     },
     []
   );
 
+
   const handleStartGame = useCallback(() => {
     if (!room) return;
-    const playersWithRoles = assignRoles(room.players, room.includeDoppelganger);
-    const hasDoppelganger = playersWithRoles.some((p) => p.role === 'doppelganger');
+    
+    // Role counts will be randomly determined during assignment
+    const { players: assignedPlayers, roleCounts } = assignRoles(room.players, {
+      includeDoppelganger: room.includeDoppelganger,
+      allowMultipleDoctors: room.allowMultipleDoctors,
+      allowMultipleDetectives: room.allowMultipleDetectives,
+    });
+    
+    const hasDoppelganger = assignedPlayers.some((p) => p.role === 'doppelganger');
 
     setRoom((prev) => {
       if (!prev) return prev;
       const updatedRoom = {
         ...prev,
-        players: playersWithRoles,
+        players: assignedPlayers,
+        mafiaCount: roleCounts.mafia,
+        doctorCount: roleCounts.doctor,
+        detectiveCount: roleCounts.detective,
         phase: hasDoppelganger ? ('doppelganger' as const) : ('roleReveal' as const),
         round: 1,
         messages: [
           buildMessage('The game has begun!', 'info'),
         ],
       };
+
       void pushHostRoom(updatedRoom).catch((error) => {
         console.error('Failed to start game', error);
       });
@@ -800,7 +861,38 @@ export function GameController() {
       {/* Main content */}
       <main className="container mx-auto px-4 py-20 min-h-screen flex items-center justify-center">
         <AnimatePresence mode="wait">
-          {(!room || room.phase === 'lobby') && (
+          {isRejoining && (
+            <motion.div
+              key="rejoining"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="flex flex-col items-center gap-4"
+            >
+              <div className="text-6xl animate-bounce">🎭</div>
+              <p className="text-xl font-medium">Reconnecting to your game...</p>
+              <div className="flex gap-1">
+                <motion.div
+                  animate={{ opacity: [0, 1, 0] }}
+                  transition={{ repeat: Infinity, duration: 1.5, delay: 0 }}
+                  className="w-1 h-1 bg-primary rounded-full"
+                />
+                <motion.div
+                  animate={{ opacity: [0, 1, 0] }}
+                  transition={{ repeat: Infinity, duration: 1.5, delay: 0.2 }}
+                  className="w-1 h-1 bg-primary rounded-full"
+                />
+                <motion.div
+                  animate={{ opacity: [0, 1, 0] }}
+                  transition={{ repeat: Infinity, duration: 1.5, delay: 0.4 }}
+                  className="w-1 h-1 bg-primary rounded-full"
+                />
+              </div>
+            </motion.div>
+          )}
+
+          {!isRejoining && (!room || room.phase === 'lobby') && (
+
             <motion.div
               key="lobby"
               initial={{ opacity: 0 }}

@@ -21,10 +21,11 @@ export function SetupScreen({ onStartGame }: SetupScreenProps) {
   const [playerNames, setPlayerNames] = useState<string[]>(['', '', '', '']);
 
   const addPlayer = () => {
-    if (playerNames.length < 12) {
+    if (playerNames.length < 35) {
       setPlayerNames([...playerNames, '']);
     }
   };
+
 
   const removePlayer = (index: number) => {
     if (playerNames.length > 4) {
@@ -104,8 +105,9 @@ export function SetupScreen({ onStartGame }: SetupScreenProps) {
           Mafia: The Game
         </h1>
         <p className="text-muted-foreground text-balance">
-          The classic social mystery game. Add 4-12 players to begin.
+          The classic social mystery game. Add 4-35 players to begin.
         </p>
+
       </div>
 
       <div className="bg-card/50 backdrop-blur-sm rounded-2xl border border-border p-6">
@@ -163,9 +165,10 @@ export function SetupScreen({ onStartGame }: SetupScreenProps) {
           <Button
             variant="outline"
             onClick={addPlayer}
-            disabled={playerNames.length >= 12}
+            disabled={playerNames.length >= 35}
             className="flex-1 gap-2"
           >
+
             <Plus className="w-4 h-4" />
             Add Player
           </Button>

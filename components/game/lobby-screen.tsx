@@ -7,12 +7,22 @@ import { Input } from '@/components/ui/input';
 import { generateRoomCode, Player, GameRoom } from '@/lib/game-types';
 import { Users, Plus, LogIn, Copy, Check, Crown, Trash2 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+
 
 interface LobbyScreenProps {
   room: GameRoom | null;
   currentPlayerId: string | null;
-  onCreateRoom: (hostName: string, includeDoppelganger: boolean) => void;
+  onCreateRoom: (
+    hostName: string,
+    settings: {
+      includeDoppelganger: boolean;
+      allowMultipleDoctors: boolean;
+      allowMultipleDetectives: boolean;
+    }
+  ) => void;
+
   onJoinRoom: (code: string, playerName: string) => void;
   onStartGame: () => void;
   onLeaveRoom: () => void;
@@ -33,6 +43,10 @@ export function LobbyScreen({
   const [playerName, setPlayerName] = useState('');
   const [roomCode, setRoomCode] = useState('');
   const [includeDoppelganger, setIncludeDoppelganger] = useState(true);
+  const [allowMultipleDoctors, setAllowMultipleDoctors] = useState(false);
+  const [allowMultipleDetectives, setAllowMultipleDetectives] = useState(false);
+
+
   const [copied, setCopied] = useState(false);
 
   const isHost = currentPlayerId === room?.hostId;
@@ -216,24 +230,57 @@ export function LobbyScreen({
               onChange={(e) => setHostName(e.target.value)}
               className="text-center"
             />
-            <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
-              <div>
-                <p className="font-medium">Include Doppelganger</p>
-                <p className="text-sm text-muted-foreground">Adds the neutral role</p>
+            <div className="space-y-4">
+              {/* Doppelganger Toggle */}
+              <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                <div>
+                  <p className="font-medium">Include Doppelganger</p>
+                  <p className="text-sm text-muted-foreground">Adds the neutral role</p>
+                </div>
+                <Switch
+                  checked={includeDoppelganger}
+                  onCheckedChange={setIncludeDoppelganger}
+                />
               </div>
-              <Switch
-                checked={includeDoppelganger}
-                onCheckedChange={setIncludeDoppelganger}
-              />
+
+              {/* Doctor Settings */}
+              <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                <div>
+                  <p className="font-medium">Multiple Doctors</p>
+                  <p className="text-sm text-muted-foreground">Randomized count (1-2+)</p>
+                </div>
+                <Switch
+                  checked={allowMultipleDoctors}
+                  onCheckedChange={setAllowMultipleDoctors}
+                />
+              </div>
+
+              {/* Detective Settings */}
+              <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                <div>
+                  <p className="font-medium">Multiple Detectives</p>
+                  <p className="text-sm text-muted-foreground">Randomized count (1-2+)</p>
+                </div>
+                <Switch
+                  checked={allowMultipleDetectives}
+                  onCheckedChange={setAllowMultipleDetectives}
+                />
+              </div>
             </div>
+
             <Button
               size="lg"
-              className="w-full"
+              className="w-full mt-6"
               disabled={!hostName.trim()}
-              onClick={() => onCreateRoom(hostName.trim(), includeDoppelganger)}
+              onClick={() => onCreateRoom(hostName.trim(), {
+                includeDoppelganger,
+                allowMultipleDoctors,
+                allowMultipleDetectives,
+              })}
             >
               Create Room
             </Button>
+
             <Button
               variant="ghost"
               className="w-full"

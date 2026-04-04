@@ -32,8 +32,15 @@ export function PlayerList({
     doppelganger: 'bg-purple-500/20 border-purple-500/50 text-purple-400',
   };
 
+  const isLargeCount = players.length > 12;
+
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+    <div className={cn(
+      "grid gap-3",
+      isLargeCount 
+        ? "grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6" 
+        : "grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
+    )}>
       {players.map((player, index) => {
         const isDisabled = disabledIds.includes(player.id) || !player.isAlive;
         const isSelected = selectedId === player.id;
@@ -48,8 +55,9 @@ export function PlayerList({
             disabled={!selectable || isDisabled}
             onClick={() => onSelect?.(player.id)}
             className={cn(
-              'relative p-4 rounded-xl border-2 transition-all duration-200',
+              'relative rounded-xl border-2 transition-all duration-200',
               'flex flex-col items-center gap-2',
+              isLargeCount ? 'p-2' : 'p-4',
               player.isAlive
                 ? 'bg-card border-border hover:border-primary/50'
                 : 'bg-muted/30 border-muted',
@@ -59,6 +67,7 @@ export function PlayerList({
               isCurrent && 'ring-2 ring-accent/50'
             )}
           >
+
             {/* Status indicator */}
             {!player.isAlive && (
               <div className="absolute -top-2 -right-2 p-1 bg-destructive rounded-full">

@@ -45,7 +45,13 @@ export const gameRoomSchema = z.object({
   nightStep: z.enum(['mafia', 'doctor', 'detective', 'complete']),
   roleActionComplete: z.boolean(),
   showVotingResults: z.boolean(),
+  allowMultipleDoctors: z.boolean(),
+  allowMultipleDetectives: z.boolean(),
+  mafiaCount: z.number().int().min(1),
+  doctorCount: z.number().int().min(1),
+  detectiveCount: z.number().int().min(1),
   version: z.number().int().min(0),
+
   updatedAt: z.string().datetime(),
 });
 

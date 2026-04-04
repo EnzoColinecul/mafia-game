@@ -35,6 +35,11 @@ export interface GameRoom {
   winner: 'mafia' | 'villagers' | 'doppelganger' | null;
   messages: GameMessage[];
   includeDoppelganger: boolean;
+  allowMultipleDoctors: boolean;
+  allowMultipleDetectives: boolean;
+  mafiaCount: number;
+  doctorCount: number;
+  detectiveCount: number;
   doppelgangerTargetChosen: boolean;
   nightStep: NightStep;
   roleActionComplete: boolean; // Tracks if the current active role has acted
@@ -42,6 +47,7 @@ export interface GameRoom {
   version: number;
   updatedAt: string;
 }
+
 
 export interface GameMessage {
   id: string;
