@@ -101,7 +101,7 @@ export function useGameSocket() {
 
   useEffect(() => {
     const socket = io(getServerUrl(), {
-      transports: ['websocket'],
+      transports: ['websocket', 'polling'],
       autoConnect: true,
       reconnection: true,
       reconnectionAttempts: Infinity,

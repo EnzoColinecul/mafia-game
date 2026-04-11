@@ -3,7 +3,7 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  allowedDevOrigins: ['192.168.68.58', '192.168.20.15'],
+  allowedDevOrigins: ['192.168.20.15', '192.168.20.16'],
 }
 
 export default nextConfig

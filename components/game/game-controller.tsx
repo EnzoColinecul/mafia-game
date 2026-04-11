@@ -111,7 +111,21 @@ export function GameController() {
         </motion.div>
       )}
 
-      <main className="container mx-auto flex min-h-screen items-center justify-center px-4 py-20">
+      {/* Mobile-only bottom bar for role & messages */}
+      {currentPlayer && room && room.phase !== 'lobby' && room.phase !== 'game_over' && (
+        <div className="fixed bottom-0 left-0 right-0 z-30 flex gap-2 border-t border-border/50 bg-background/90 p-3 backdrop-blur-md lg:hidden">
+          <div className="flex-1">
+            <PersonalRoleView player={currentPlayer} />
+          </div>
+          {room.messages.length > 0 && (
+            <div className="flex-1">
+              <MessageLog messages={room.messages} />
+            </div>
+          )}
+        </div>
+      )}
+
+      <main className="container mx-auto flex min-h-screen items-center justify-center px-4 py-20 pb-48 lg:pb-20">
         <div className="w-full">
           {errorMessage && (
             <div className="mx-auto mb-6 flex max-w-3xl items-center justify-between gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm">
