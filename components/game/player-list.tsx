@@ -29,6 +29,7 @@ export function PlayerList({
     doctor: 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400',
     detective: 'bg-blue-500/20 border-blue-500/50 text-blue-400',
     villager: 'bg-amber-500/20 border-amber-500/50 text-amber-400',
+    spectator: 'bg-gray-500/20 border-gray-500/50 text-gray-400',
     doppelganger: 'bg-purple-500/20 border-purple-500/50 text-purple-400',
   };
 

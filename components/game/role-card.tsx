@@ -29,6 +29,7 @@ export function RoleCard({ role, playerName, isRevealed = false, onReveal, linke
     doctor: 'from-emerald-900/80 to-emerald-950/90 border-emerald-700/50',
     detective: 'from-blue-900/80 to-blue-950/90 border-blue-700/50',
     villager: 'from-amber-900/80 to-amber-950/90 border-amber-700/50',
+    spectator: 'from-gray-900/80 to-gray-950/90 border-gray-700/50',
     doppelganger: 'from-purple-900/80 to-purple-950/90 border-purple-700/50',
   };
 
