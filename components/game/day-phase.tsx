@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Player } from '@/lib/game-types';
 import { motion } from 'framer-motion';
 import { Heart, Loader2, Skull, Sun, Vote } from 'lucide-react';
+import { ResultCard } from './result-card';
+import { PhaseBackground } from './phase-background';
 
 interface DayPhaseProps {
   players: Player[];
@@ -27,6 +29,11 @@ export function DayPhase({
   const alivePlayers = players.filter((p) => p.isAlive);
   const deadPlayers = players.filter((p) => !p.isAlive);
 
+  const stats = [
+    { label: 'Players Alive', value: alivePlayers.length, color: 'text-emerald-400', delay: 0.5, x: -20 },
+    { label: 'Eliminated', value: deadPlayers.length, color: 'text-red-400', delay: 0.5, x: 20 },
+  ];
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -34,7 +41,7 @@ export function DayPhase({
       className="w-full max-w-3xl mx-auto"
     >
       {/* Day sky effect */}
-      <div className="fixed inset-0 bg-gradient-to-b from-day via-background to-background -z-10" />
+      <PhaseBackground phase="day" />
 
       {/* Header */}
       <div className="text-center mb-8">
@@ -60,69 +67,45 @@ export function DayPhase({
         className="mb-8"
       >
         {savedByDoctor ? (
-          <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-6 text-center">
-            <motion.div
-              animate={{ scale: [1, 1.2, 1] }}
-              transition={{ repeat: 3, duration: 0.5 }}
-            >
-              <Heart className="w-12 h-12 text-emerald-400 mx-auto mb-4" />
-            </motion.div>
-            <h3 className="text-xl font-bold text-emerald-400 mb-2">
-              The Doctor Saved a Life!
-            </h3>
-            <p className="text-muted-foreground">
-              {eliminatedPlayer?.name} was targeted by the mafia, but the doctor arrived just in time.
-            </p>
-          </div>
+          <ResultCard
+            icon={<Heart className="w-12 h-12 text-emerald-400" />}
+            heading="The Doctor Saved a Life!"
+            description={`${eliminatedPlayer?.name} was targeted by the mafia, but the doctor arrived just in time.`}
+            variant="success"
+            iconAnimation={{ scale: [1, 1.2, 1] }}
+          />
         ) : eliminatedPlayer ? (
-          <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-6 text-center">
-            <motion.div
-              initial={{ rotate: 0 }}
-              animate={{ rotate: [0, -10, 10, -10, 0] }}
-              transition={{ duration: 0.5 }}
-            >
-              <Skull className="w-12 h-12 text-red-400 mx-auto mb-4" />
-            </motion.div>
-            <h3 className="text-xl font-bold text-red-400 mb-2">
-              {eliminatedPlayer.name} was killed in the night
-            </h3>
-            <p className="text-muted-foreground">
-              The mafia struck silently while the village slept.
-            </p>
-          </div>
+          <ResultCard
+            icon={<Skull className="w-12 h-12 text-red-400" />}
+            heading={`${eliminatedPlayer.name} was killed in the night`}
+            description="The mafia struck silently while the village slept."
+            variant="danger"
+            iconAnimation={{ rotate: [0, -10, 10, -10, 0] }}
+          />
         ) : (
-          <div className="bg-blue-500/10 border border-blue-500/30 rounded-2xl p-6 text-center">
-            <Sun className="w-12 h-12 text-blue-400 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-blue-400 mb-2">
-              A Peaceful Night
-            </h3>
-            <p className="text-muted-foreground">
-              Everyone survived the night. The mafia must have laid low.
-            </p>
-          </div>
+          <ResultCard
+            icon={<Sun className="w-12 h-12 text-blue-400" />}
+            heading="A Peaceful Night"
+            description="Everyone survived the night. The mafia must have laid low."
+            variant="info"
+          />
         )}
       </motion.div>
 
       {/* Player stats */}
       <div className="grid grid-cols-2 gap-4 mb-8">
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.5 }}
-          className="bg-card/50 rounded-xl p-4 text-center border border-border"
-        >
-          <p className="text-3xl font-bold text-emerald-400">{alivePlayers.length}</p>
-          <p className="text-sm text-muted-foreground">Players Alive</p>
-        </motion.div>
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.5 }}
-          className="bg-card/50 rounded-xl p-4 text-center border border-border"
-        >
-          <p className="text-3xl font-bold text-red-400">{deadPlayers.length}</p>
-          <p className="text-sm text-muted-foreground">Eliminated</p>
-        </motion.div>
+        {stats.map((stat) => (
+          <motion.div
+            key={stat.label}
+            initial={{ opacity: 0, x: stat.x }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: stat.delay }}
+            className="bg-card/50 rounded-xl p-4 text-center border border-border"
+          >
+            <p className={`text-3xl font-bold ${stat.color}`}>{stat.value}</p>
+            <p className="text-sm text-muted-foreground">{stat.label}</p>
+          </motion.div>
+        ))}
       </div>
 
       {/* Discussion prompt */}

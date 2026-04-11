@@ -1,12 +1,20 @@
 'use client';
 
-import { useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Player, ROLE_INFO, getEffectiveRole, NightStep } from '@/lib/game-types';
 import { PlayerList } from './player-list';
+import { PhaseBackground } from './phase-background';
+import { ActionConfirmation } from './action-confirmation';
 import { Button } from '@/components/ui/button';
-import { Moon, ArrowRight, Eye, EyeOff, Loader2, Check } from 'lucide-react';
+import { Moon, ArrowRight, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+const STEP_CONFIG: Record<string, { title: string; subtitle: [string, string]; icon: string; color: string }> = {
+  mafia:     { title: 'Mafia Awakens',     subtitle: ['Choose the next target', 'The Mafia has been eliminated'],         icon: '🎭', color: 'text-red-400' },
+  doctor:    { title: 'Doctor Awakens',    subtitle: ['Choose who to save tonight', 'The Doctor has been eliminated'],    icon: '⚕️', color: 'text-emerald-400' },
+  detective: { title: 'Detective Awakens', subtitle: ['Choose who to investigate', 'The Detective has been eliminated'], icon: '🔍', color: 'text-blue-400' },
+  complete:  { title: 'Dawn is Approaching', subtitle: ['The night is almost over', 'The night is almost over'],         icon: '🌅', color: 'text-amber-400' },
+};
 
 interface NightPhaseProps {
   players: Player[];
@@ -37,15 +45,6 @@ export function NightPhase({
   onNextStep,
   onComplete 
 }: NightPhaseProps) {
-  const starPositions = useMemo(
-    () =>
-      Array.from({ length: 50 }, () => ({
-        left: `${Math.random() * 100}%`,
-        top: `${Math.random() * 50}%`,
-      })),
-    []
-  );
-
   const alivePlayers = players.filter((p) => p.isAlive);
   const myRole = currentPlayer ? getEffectiveRole(currentPlayer) : null;
 
@@ -60,35 +59,12 @@ export function NightPhase({
   const detective = players.find((p) => getEffectiveRole(p) === 'detective' && p.isAlive);
   const mafiaMembers = players.filter((p) => getEffectiveRole(p) === 'mafia');
 
-  const getStepContent = () => {
-    switch (nightStep) {
-      case 'mafia':
-        return {
-          title: 'Mafia Awakens',
-          subtitle: mafia ? 'Choose the next target' : 'The Mafia has been eliminated',
-          icon: '🎭',
-          color: 'text-red-400',
-        };
-      case 'doctor':
-        return {
-          title: 'Doctor Awakens',
-          subtitle: doctor ? 'Choose who to save tonight' : 'The Doctor has been eliminated',
-          icon: '⚕️',
-          color: 'text-emerald-400',
-        };
-      case 'detective':
-        return {
-          title: 'Detective Awakens',
-          subtitle: detective ? 'Choose who to investigate' : 'The Detective has been eliminated',
-          icon: '🔍',
-          color: 'text-blue-400',
-        };
-      default:
-        return { title: 'Dawn is Approaching', subtitle: 'The night is almost over', icon: '🌅', color: 'text-amber-400' };
-    }
+  const stepCfg = STEP_CONFIG[nightStep] ?? STEP_CONFIG.complete;
+  const roleHolder = nightStep === 'mafia' ? mafia : nightStep === 'doctor' ? doctor : nightStep === 'detective' ? detective : null;
+  const content = {
+    ...stepCfg,
+    subtitle: roleHolder ? stepCfg.subtitle[0] : stepCfg.subtitle[1],
   };
-
-  const content = getStepContent();
 
   return (
     <motion.div
@@ -97,17 +73,7 @@ export function NightPhase({
       className="w-full max-w-3xl mx-auto"
     >
       {/* Night sky effect */}
-      <div className="fixed inset-0 bg-gradient-to-b from-night via-background to-background -z-10">
-        <div className="absolute inset-0 opacity-30">
-          {starPositions.map((position, i) => (
-            <div
-              key={i}
-              className="absolute w-1 h-1 bg-white rounded-full animate-pulse"
-              style={position}
-            />
-          ))}
-        </div>
-      </div>
+      <PhaseBackground phase="night" />
 
       {/* Header */}
       <div className="text-center mb-12">
@@ -170,18 +136,7 @@ export function NightPhase({
                     </p>
                   </motion.div>
                 ) : (
-                  <>
-                    <div className="relative inline-block">
-                      <Check className="w-16 h-16 text-emerald-400 mx-auto" />
-                      <motion.div 
-                        className="absolute inset-0 bg-emerald-400/20 rounded-full"
-                        animate={{ scale: [1, 1.5, 1], opacity: [0.5, 0, 0.5] }}
-                        transition={{ repeat: Infinity, duration: 2 }}
-                      />
-                    </div>
-                    <p className="text-xl font-medium text-emerald-400">Action Confirmed!</p>
-                    <p className="text-muted-foreground">Waiting for the next role or dawn...</p>
-                  </>
+                  <ActionConfirmation />
                 )}
               </div>
             ) : (

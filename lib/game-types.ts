@@ -227,10 +227,10 @@ export const toGameRoom = (state: ServerClientGameState): GameRoom => {
     myVoteTargetId: state.myVoteTargetId ?? null,
     nightActions: state.nightActions
       ? {
-          mafiaTarget: state.nightActions.mafiaTargetId ?? null,
-          detectiveTarget: state.nightActions.detectiveTargetId ?? null,
-          doctorTarget: state.nightActions.doctorTargetId ?? null,
-        }
+        mafiaTarget: state.nightActions.mafiaTargetId ?? null,
+        detectiveTarget: state.nightActions.detectiveTargetId ?? null,
+        doctorTarget: state.nightActions.doctorTargetId ?? null,
+      }
       : null,
     version: state.version,
     updatedAt: new Date(state.phaseStartedAt).toISOString(),
@@ -274,6 +274,16 @@ export const ROLE_INFO: Record<Role, { name: string; description: string; icon: 
     icon: '👁️',
     color: 'from-gray-900/80 to-gray-950/90 border-gray-700/50',
   },
+};
+
+/** Unified theme tokens per role: badge, gradient, and text color classes. */
+export const ROLE_THEME: Record<Role, { badge: string; gradient: string; text: string }> = {
+  mafia: { badge: 'role-badge-mafia', gradient: 'role-gradient-mafia', text: 'role-text-mafia' },
+  doctor: { badge: 'role-badge-doctor', gradient: 'role-gradient-doctor', text: 'role-text-doctor' },
+  detective: { badge: 'role-badge-detective', gradient: 'role-gradient-detective', text: 'role-text-detective' },
+  villager: { badge: 'role-badge-villager', gradient: 'role-gradient-villager', text: 'role-text-villager' },
+  doppelganger: { badge: 'role-badge-doppelganger', gradient: 'role-gradient-doppelganger', text: 'role-text-doppelganger' },
+  spectator: { badge: 'role-badge-spectator', gradient: 'role-gradient-spectator', text: 'role-text-spectator' },
 };
 
 export function generateRoomCode(): string {

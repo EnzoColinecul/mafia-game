@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { Player } from '@/lib/game-types';
 import { Button } from '@/components/ui/button';
+import { GameProgressBar } from './game-progress-bar';
 import { Vote, SkipForward, Check, Users, EyeOff, ArrowRight, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -60,19 +61,11 @@ export function VotingPhase({
             className="space-y-6"
           >
             {/* Progress */}
-            <div>
-              <p className="mb-2 text-sm text-muted-foreground">
-                {votersCount} of {alivePlayers.length} players have voted
-              </p>
-              <div className="h-2 rounded-full border border-white/5 bg-white/5 overflow-hidden">
-                <motion.div
-                  className="h-full bg-primary shadow-[0_0_15px_rgba(59,130,246,0.5)]"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${alivePlayers.length > 0 ? (votersCount / alivePlayers.length) * 100 : 0}%` }}
-                  transition={{ duration: 0.5 }}
-                />
-              </div>
-            </div>
+            <GameProgressBar
+              value={votersCount}
+              max={alivePlayers.length}
+              label={`${votersCount} of ${alivePlayers.length} players have voted`}
+            />
 
             {canVote ? (
               <div className="space-y-3">

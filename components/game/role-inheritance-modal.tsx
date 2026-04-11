@@ -1,9 +1,10 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Player, ROLE_INFO, Role } from '@/lib/game-types';
+import { Player, ROLE_INFO, ROLE_THEME, Role } from '@/lib/game-types';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Sparkles } from 'lucide-react';
+import { ModalOverlay } from './modal-overlay';
 import { cn } from '@/lib/utils';
 
 interface RoleInheritanceModalProps {
@@ -21,22 +22,8 @@ export function RoleInheritanceModal({
 }: RoleInheritanceModalProps) {
   const roleInfo = ROLE_INFO[inheritedRole];
 
-  const roleColors: Record<Role, string> = {
-    mafia: 'from-red-900/80 to-red-950/90 border-red-500',
-    doctor: 'from-emerald-900/80 to-emerald-950/90 border-emerald-500',
-    detective: 'from-blue-900/80 to-blue-950/90 border-blue-500',
-    villager: 'from-amber-900/80 to-amber-950/90 border-amber-500',
-    spectator: 'from-gray-900/80 to-gray-950/90 border-gray-500',
-    doppelganger: 'from-purple-900/80 to-purple-950/90 border-purple-500',
-  };
-
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-    >
+    <ModalOverlay onClose={onClose}>
       <motion.div
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -71,7 +58,7 @@ export function RoleInheritanceModal({
         <div
           className={cn(
             'bg-gradient-to-br rounded-2xl border-2 p-8 text-center',
-            roleColors[inheritedRole]
+            ROLE_THEME[inheritedRole].gradient
           )}
         >
           <motion.div
@@ -138,6 +125,6 @@ export function RoleInheritanceModal({
           </motion.div>
         </div>
       </motion.div>
-    </motion.div>
+    </ModalOverlay>
   );
 }

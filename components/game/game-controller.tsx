@@ -1,9 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import dynamic from 'next/dynamic';
-import { AlertCircle, ArrowRight, Check, Loader2, Skull, Heart, Wifi, WifiOff, Eye, EyeOff, Crown } from 'lucide-react';
+import { AlertCircle, ArrowRight, Loader2, Skull, Heart, Check, Eye, EyeOff, Crown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PlayerList } from './player-list';
 import { LobbyScreen } from './lobby-screen';
@@ -12,38 +12,15 @@ import { PersonalRoleView } from './personal-role-view';
 import { GameOver } from './game-over';
 import { VotingPhase } from './voting-phase';
 import { RoleCard } from './role-card';
+import { ConnectionStatusBadge } from './connection-status-badge';
 import { useGameSocket } from '@/hooks/use-game-socket';
-import { getEffectiveRole, ROLE_INFO, type Player, type Role } from '@/lib/game-types';
+import { getEffectiveRole, ROLE_INFO, ROLE_THEME, type Player, type Role } from '@/lib/game-types';
+import { getActionState, getAdvanceLabel, PHASE_TITLES } from '@/lib/game-helpers';
 import { cn } from '@/lib/utils';
 
 const MessageLog = dynamic(() => import('./message-log').then((mod) => mod.MessageLog), { ssr: false });
 
-const phaseTitles: Record<string, { title: string; subtitle: string }> = {
-  night_mafia: {
-    title: 'Mafia Turn',
-    subtitle: 'The mafia chooses a target.',
-  },
-  night_detective: {
-    title: 'Detective Turn',
-    subtitle: 'The detective investigates a suspect.',
-  },
-  night_doctor: {
-    title: 'Doctor Turn',
-    subtitle: 'The doctor chooses who to protect.',
-  },
-  discussion: {
-    title: 'Town Discussion',
-    subtitle: 'Discuss what happened last night.',
-  },
-  voting: {
-    title: 'Town Vote',
-    subtitle: 'Every living player votes to eliminate a suspect.',
-  },
-  results: {
-    title: 'Vote Results',
-    subtitle: 'The town has spoken.',
-  },
-};
+
 
 export function GameController() {
   const {
@@ -69,12 +46,14 @@ export function GameController() {
   const isHost = room ? room.hostId === currentPlayerId : false;
 
   const [roleRevealed, setRoleRevealed] = useState(false);
+  const [roleCardFlipped, setRoleCardFlipped] = useState(false);
   const [showHostRoles, setShowHostRoles] = useState(false);
 
   // Reset role reveal state when returning to lobby (play again)
   const phase = room?.phase;
   if (phase === 'lobby' && roleRevealed) {
     setRoleRevealed(false);
+    setRoleCardFlipped(false);
   }
 
   const showingRoleReveal = room
@@ -91,40 +70,12 @@ export function GameController() {
     [room?.players],
   );
 
-  const actionState = useMemo(() => {
-    if (!room || !currentPlayer || !currentPlayer.isAlive) {
-      return { canAct: false, disabledIds: [] as string[], action: null as 'mafia' | 'doctor' | 'detective' | 'vote' | null };
-    }
+  const actionState = useMemo(
+    () => getActionState(room, currentPlayer, mafiaIds),
+    [currentPlayer, mafiaIds, room],
+  );
 
-    if (room.roleActionComplete) {
-      return { canAct: false, disabledIds: [] as string[], action: null as 'mafia' | 'doctor' | 'detective' | 'vote' | null };
-    }
-
-    const role = getEffectiveRole(currentPlayer);
-
-    if (room.phase === 'night_mafia' && role === 'mafia') {
-      return { canAct: true, disabledIds: mafiaIds, action: 'mafia' as const };
-    }
-
-    if (room.phase === 'night_detective' && role === 'detective') {
-      return { canAct: true, disabledIds: [currentPlayer.id], action: 'detective' as const };
-    }
-
-    if (room.phase === 'night_doctor' && role === 'doctor') {
-      return { canAct: true, disabledIds: [] as string[], action: 'doctor' as const };
-    }
-
-    if (room.phase === 'voting') {
-      if (role === 'spectator') {
-        return { canAct: false, disabledIds: [] as string[], action: null };
-      }
-      return { canAct: false, disabledIds: [currentPlayer.id], action: 'vote' as const };
-    }
-
-    return { canAct: false, disabledIds: [] as string[], action: null };
-  }, [currentPlayer, mafiaIds, room]);
-
-  const handleSelection = (targetId: string) => {
+  const handleSelection = useCallback((targetId: string) => {
     if (actionState.action === 'mafia') {
       mafiaKill(targetId);
     } else if (actionState.action === 'detective') {
@@ -134,40 +85,13 @@ export function GameController() {
     } else if (actionState.action === 'vote') {
       vote(targetId);
     }
-  };
+  }, [actionState.action, mafiaKill, detectiveInvestigate, doctorSave, vote]);
 
-  const advanceLabel = useMemo(() => {
-    if (!room) return 'Next';
-    switch (room.phase) {
-      case 'night_mafia':
-      case 'night_detective':
-        return 'Next Step';
-      case 'night_doctor':
-        return 'End Night';
-      case 'discussion':
-        return 'Start Voting';
-      case 'results':
-        return 'Next Round';
-      default:
-        return 'Next';
-    }
-  }, [room]);
-
-  const connectionLabel =
-    connectionStatus === 'connected'
-      ? { text: 'Connected', icon: Wifi }
-      : connectionStatus === 'reconnecting'
-        ? { text: 'Reconnecting', icon: Loader2 }
-        : { text: 'Offline', icon: WifiOff };
-
-  const ConnectionIcon = connectionLabel.icon;
+  const advanceLabel = useMemo(() => getAdvanceLabel(room?.phase), [room?.phase]);
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="fixed left-4 top-4 z-40 flex items-center gap-2 rounded-full border border-border bg-card/80 px-4 py-2 text-sm backdrop-blur-sm">
-        <ConnectionIcon className={connectionStatus === 'reconnecting' ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
-        <span>{connectionLabel.text}</span>
-      </div>
+      <ConnectionStatusBadge status={connectionStatus} />
 
       {room && room.phase !== 'lobby' && room.phase !== 'game_over' && (
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="fixed left-1/2 top-4 z-30 -translate-x-1/2">
@@ -239,8 +163,11 @@ export function GameController() {
                     <RoleCard
                       role={currentPlayer!.role}
                       playerName={currentPlayer!.name}
-                      isRevealed={false}
-                      onReveal={() => setRoleRevealed(true)}
+                      isRevealed={roleCardFlipped}
+                      onReveal={() => {
+                        setRoleCardFlipped(true);
+                        setTimeout(() => setRoleRevealed(true), 1200);
+                      }}
                     />
                   </div>
                 </motion.div>
@@ -248,10 +175,10 @@ export function GameController() {
                 <motion.div key="game-phase" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <div className="mb-8 text-center">
                 <div className="mb-4 text-6xl">
-                  {room.phase === 'night_mafia' ? '🌒' : room.phase === 'night_detective' ? '🔍' : room.phase === 'night_doctor' ? '⚕️' : room.phase === 'discussion' ? '💬' : room.phase === 'results' ? '📊' : '🗳️'}
+                  {PHASE_TITLES[room.phase]?.icon ?? '🎮'}
                 </div>
-                <h1 className="text-4xl font-bold text-foreground">{phaseTitles[room.phase]?.title ?? 'Game In Progress'}</h1>
-                <p className="mt-2 text-muted-foreground">{phaseTitles[room.phase]?.subtitle ?? 'Waiting for the next server update.'}</p>
+                <h1 className="text-4xl font-bold text-foreground">{PHASE_TITLES[room.phase]?.title ?? 'Game In Progress'}</h1>
+                <p className="mt-2 text-muted-foreground">{PHASE_TITLES[room.phase]?.subtitle ?? 'Waiting for the next server update.'}</p>
               </div>
 
               <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
@@ -381,12 +308,7 @@ export function GameController() {
                                   exit={{ opacity: 0, x: 10 }}
                                   className={cn(
                                     'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium',
-                                    effectiveRole === 'mafia' && 'bg-red-500/20 text-red-400',
-                                    effectiveRole === 'doctor' && 'bg-emerald-500/20 text-emerald-400',
-                                    effectiveRole === 'detective' && 'bg-blue-500/20 text-blue-400',
-                                    effectiveRole === 'villager' && 'bg-amber-500/20 text-amber-400',
-                                    effectiveRole === 'doppelganger' && 'bg-purple-500/20 text-purple-400',
-                                    effectiveRole === 'spectator' && 'bg-gray-500/20 text-gray-400',
+                                    ROLE_THEME[effectiveRole].badge,
                                   )}
                                 >
                                   <span>{roleInfo.icon}</span>

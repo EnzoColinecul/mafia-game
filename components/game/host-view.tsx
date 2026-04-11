@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Player, ROLE_INFO, getEffectiveRole } from '@/lib/game-types';
+import { Player, ROLE_INFO, ROLE_THEME, getEffectiveRole } from '@/lib/game-types';
 import { Button } from '@/components/ui/button';
 import { Eye, EyeOff, Crown, Skull, Link2 } from 'lucide-react';
+import { ModalOverlay } from './modal-overlay';
 import { cn } from '@/lib/utils';
 
 interface HostViewProps {
@@ -19,12 +20,7 @@ export function HostView({ players, isHost, onClose }: HostViewProps) {
   if (!isHost) return null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-background/95 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-    >
+    <ModalOverlay onClose={onClose} className="bg-background/95">
       <motion.div
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -99,11 +95,7 @@ export function HostView({ players, isHost, onClose }: HostViewProps) {
                       )}
                       <div className={cn(
                         'flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium',
-                        effectiveRole === 'mafia' && 'bg-red-500/20 text-red-400',
-                        effectiveRole === 'doctor' && 'bg-emerald-500/20 text-emerald-400',
-                        effectiveRole === 'detective' && 'bg-blue-500/20 text-blue-400',
-                        effectiveRole === 'villager' && 'bg-amber-500/20 text-amber-400',
-                        effectiveRole === 'doppelganger' && 'bg-purple-500/20 text-purple-400',
+                        ROLE_THEME[effectiveRole].badge,
                       )}>
                         <span>{roleInfo.icon}</span>
                         <span>{roleInfo.name}</span>
@@ -139,6 +131,6 @@ export function HostView({ players, isHost, onClose }: HostViewProps) {
           </div>
         )}
       </motion.div>
-    </motion.div>
+    </ModalOverlay>
   );
 }
