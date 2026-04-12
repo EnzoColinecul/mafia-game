@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Player, Winner } from '@/lib/game-types';
 import { ROLE_INFO, getEffectiveRole } from '@/lib/game-types';
 import { Button } from '@/components/ui/button';
@@ -19,8 +19,12 @@ interface GameOverProps {
   onLeaveGame?: () => void;
 }
 
+const LOBBY_COUNTDOWN_SECONDS = 10;
+
 export function GameOver({ winner, players, isHost, onPlayAgain, onLeaveGame }: GameOverProps) {
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
+  const [countdown, setCountdown] = useState(LOBBY_COUNTDOWN_SECONDS);
+  const triggered = useRef(false);
 
   useEffect(() => {
     const updateViewport = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
@@ -28,6 +32,25 @@ export function GameOver({ winner, players, isHost, onPlayAgain, onLeaveGame }: 
     window.addEventListener('resize', updateViewport, { passive: true });
     return () => window.removeEventListener('resize', updateViewport);
   }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCountdown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const returnToLobby = useCallback(() => {
+    if (triggered.current) return;
+    triggered.current = true;
+    onPlayAgain?.();
+  }, [onPlayAgain]);
+
+  useEffect(() => {
+    if (countdown === 0 && isHost) {
+      returnToLobby();
+    }
+  }, [countdown, isHost, returnToLobby]);
 
   const config =
     winner === 'mafia'
@@ -84,7 +107,12 @@ export function GameOver({ winner, players, isHost, onPlayAgain, onLeaveGame }: 
       {(onPlayAgain || onLeaveGame) && (
         <div className="flex items-center justify-center gap-3">
           {isHost && onPlayAgain && (
-            <Button onClick={onPlayAgain} size="lg">Play Again</Button>
+            <Button onClick={returnToLobby} size="lg">
+              Return to Lobby{countdown > 0 ? ` (${countdown}s)` : ''}
+            </Button>
+          )}
+          {!isHost && (
+            <p className="text-sm text-muted-foreground">Returning to lobby{countdown > 0 ? ` in ${countdown}s` : ''}...</p>
           )}
           {onLeaveGame && (
             <Button onClick={onLeaveGame} variant={isHost ? 'outline' : 'default'} size="lg">Leave Game</Button>
