@@ -1,0 +1,12 @@
+{
+	"folders": [
+    {
+      "name": "mafia-v2",
+      "path": "."
+    },
+    {
+      "path": "../mafia-v2-server"
+    }
+  ],
+  "settings": {}
+}

@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Player, Role, ROLE_INFO, getEffectiveRole } from '@/lib/game-types';
+import { Player, ROLE_INFO, ROLE_THEME, getEffectiveRole } from '@/lib/game-types';
 import { cn } from '@/lib/utils';
 import { Skull, User, Check } from 'lucide-react';
 
@@ -24,16 +24,15 @@ export function PlayerList({
   disabledIds = [],
   currentPlayerId,
 }: PlayerListProps) {
-  const roleColors: Record<Role, string> = {
-    mafia: 'bg-red-500/20 border-red-500/50 text-red-400',
-    doctor: 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400',
-    detective: 'bg-blue-500/20 border-blue-500/50 text-blue-400',
-    villager: 'bg-amber-500/20 border-amber-500/50 text-amber-400',
-    doppelganger: 'bg-purple-500/20 border-purple-500/50 text-purple-400',
-  };
+  const isLargeCount = players.length > 12;
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+    <div className={cn(
+      "grid gap-3",
+      isLargeCount 
+        ? "grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6" 
+        : "grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
+    )}>
       {players.map((player, index) => {
         const isDisabled = disabledIds.includes(player.id) || !player.isAlive;
         const isSelected = selectedId === player.id;
@@ -48,8 +47,9 @@ export function PlayerList({
             disabled={!selectable || isDisabled}
             onClick={() => onSelect?.(player.id)}
             className={cn(
-              'relative p-4 rounded-xl border-2 transition-all duration-200',
+              'relative rounded-xl border-2 transition-all duration-200',
               'flex flex-col items-center gap-2',
+              isLargeCount ? 'p-2' : 'p-4',
               player.isAlive
                 ? 'bg-card border-border hover:border-primary/50'
                 : 'bg-muted/30 border-muted',
@@ -59,6 +59,7 @@ export function PlayerList({
               isCurrent && 'ring-2 ring-accent/50'
             )}
           >
+
             {/* Status indicator */}
             {!player.isAlive && (
               <div className="absolute -top-2 -right-2 p-1 bg-destructive rounded-full">
@@ -76,7 +77,7 @@ export function PlayerList({
               className={cn(
                 'w-12 h-12 rounded-full flex items-center justify-center',
                 'bg-secondary text-secondary-foreground',
-                showRoles && roleColors[getEffectiveRole(player)]
+                showRoles && ROLE_THEME[getEffectiveRole(player)].badge
               )}
             >
               {showRoles ? (
@@ -101,7 +102,7 @@ export function PlayerList({
               <span
                 className={cn(
                   'text-xs px-2 py-0.5 rounded-full border',
-                  roleColors[getEffectiveRole(player)]
+                  ROLE_THEME[getEffectiveRole(player)].badge
                 )}
               >
                 {ROLE_INFO[getEffectiveRole(player)].name}

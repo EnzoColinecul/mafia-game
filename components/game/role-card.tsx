@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Role, ROLE_INFO } from '@/lib/game-types';
+import { Role, ROLE_INFO, ROLE_THEME } from '@/lib/game-types';
 import { cn } from '@/lib/utils';
 
 interface RoleCardProps {
@@ -14,22 +13,12 @@ interface RoleCardProps {
 }
 
 export function RoleCard({ role, playerName, isRevealed = false, onReveal, linkedPlayerName }: RoleCardProps) {
-  const [revealed, setRevealed] = useState(isRevealed);
   const roleInfo = ROLE_INFO[role];
 
   const handleClick = () => {
-    if (!revealed) {
-      setRevealed(true);
+    if (!isRevealed) {
       onReveal?.();
     }
-  };
-
-  const roleColors: Record<Role, string> = {
-    mafia: 'from-red-900/80 to-red-950/90 border-red-700/50',
-    doctor: 'from-emerald-900/80 to-emerald-950/90 border-emerald-700/50',
-    detective: 'from-blue-900/80 to-blue-950/90 border-blue-700/50',
-    villager: 'from-amber-900/80 to-amber-950/90 border-amber-700/50',
-    doppelganger: 'from-purple-900/80 to-purple-950/90 border-purple-700/50',
   };
 
   return (
@@ -37,7 +26,7 @@ export function RoleCard({ role, playerName, isRevealed = false, onReveal, linke
       <motion.div
         className="relative w-64 h-96 cursor-pointer preserve-3d"
         onClick={handleClick}
-        animate={{ rotateY: revealed ? 180 : 0 }}
+        animate={{ rotateY: isRevealed ? 180 : 0 }}
         transition={{ duration: 0.6, type: 'spring', stiffness: 100 }}
       >
         {/* Card Back */}
@@ -60,13 +49,13 @@ export function RoleCard({ role, playerName, isRevealed = false, onReveal, linke
             'absolute inset-0 backface-hidden rounded-2xl border-2',
             'bg-gradient-to-br flex flex-col items-center justify-center gap-4',
             'shadow-2xl shadow-black/50',
-            roleColors[role],
+            ROLE_THEME[role].gradient,
             'rotate-y-180'
           )}
         >
           <motion.div
             initial={{ scale: 0 }}
-            animate={revealed ? { scale: 1 } : { scale: 0 }}
+            animate={isRevealed ? { scale: 1 } : { scale: 0 }}
             transition={{ delay: 0.3, type: 'spring' }}
             className="text-7xl"
           >
@@ -74,7 +63,7 @@ export function RoleCard({ role, playerName, isRevealed = false, onReveal, linke
           </motion.div>
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
-            animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+            animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             transition={{ delay: 0.4 }}
             className="text-2xl font-bold text-foreground"
           >
@@ -82,7 +71,7 @@ export function RoleCard({ role, playerName, isRevealed = false, onReveal, linke
           </motion.h2>
           <motion.p
             initial={{ opacity: 0 }}
-            animate={revealed ? { opacity: 1 } : { opacity: 0 }}
+            animate={isRevealed ? { opacity: 1 } : { opacity: 0 }}
             transition={{ delay: 0.5 }}
             className="text-sm text-center px-6 text-foreground/80"
           >
@@ -91,7 +80,7 @@ export function RoleCard({ role, playerName, isRevealed = false, onReveal, linke
           {role === 'doppelganger' && linkedPlayerName && (
             <motion.p
               initial={{ opacity: 0 }}
-              animate={revealed ? { opacity: 1 } : { opacity: 0 }}
+              animate={isRevealed ? { opacity: 1 } : { opacity: 0 }}
               transition={{ delay: 0.55 }}
               className="text-xs text-center px-4 text-purple-300"
             >
@@ -100,7 +89,7 @@ export function RoleCard({ role, playerName, isRevealed = false, onReveal, linke
           )}
           <motion.p
             initial={{ opacity: 0 }}
-            animate={revealed ? { opacity: 1 } : { opacity: 0 }}
+            animate={isRevealed ? { opacity: 1 } : { opacity: 0 }}
             transition={{ delay: 0.6 }}
             className="text-xs text-foreground/60 mt-4"
           >

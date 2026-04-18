@@ -121,3 +121,87 @@
 .rotate-y-180 {
   transform: rotateY(180deg);
 }
+
+/* ── Role badge utilities ────────────────────────── */
+@utility role-badge-mafia {
+  background-color: oklch(0.55 0.22 25 / 0.2);
+  border-color: oklch(0.55 0.22 25 / 0.5);
+  color: oklch(0.7 0.18 25);
+}
+@utility role-badge-doctor {
+  background-color: oklch(0.6 0.18 150 / 0.2);
+  border-color: oklch(0.6 0.18 150 / 0.5);
+  color: oklch(0.72 0.14 150);
+}
+@utility role-badge-detective {
+  background-color: oklch(0.6 0.18 260 / 0.2);
+  border-color: oklch(0.6 0.18 260 / 0.5);
+  color: oklch(0.72 0.14 260);
+}
+@utility role-badge-villager {
+  background-color: oklch(0.65 0.12 80 / 0.2);
+  border-color: oklch(0.65 0.12 80 / 0.5);
+  color: oklch(0.77 0.1 80);
+}
+@utility role-badge-doppelganger {
+  background-color: oklch(0.6 0.2 290 / 0.2);
+  border-color: oklch(0.6 0.2 290 / 0.5);
+  color: oklch(0.72 0.16 290);
+}
+@utility role-badge-spectator {
+  background-color: oklch(0.5 0 0 / 0.2);
+  border-color: oklch(0.5 0 0 / 0.5);
+  color: oklch(0.65 0 0);
+}
+
+/* ── Role gradient utilities (cards/backgrounds) ─── */
+@utility role-gradient-mafia {
+  --tw-gradient-from: oklch(0.25 0.08 25 / 0.8);
+  --tw-gradient-to: oklch(0.18 0.06 25 / 0.9);
+  border-color: oklch(0.45 0.15 25 / 0.5);
+}
+@utility role-gradient-doctor {
+  --tw-gradient-from: oklch(0.25 0.06 150 / 0.8);
+  --tw-gradient-to: oklch(0.18 0.05 150 / 0.9);
+  border-color: oklch(0.48 0.12 150 / 0.5);
+}
+@utility role-gradient-detective {
+  --tw-gradient-from: oklch(0.25 0.06 260 / 0.8);
+  --tw-gradient-to: oklch(0.18 0.05 260 / 0.9);
+  border-color: oklch(0.48 0.12 260 / 0.5);
+}
+@utility role-gradient-villager {
+  --tw-gradient-from: oklch(0.28 0.05 80 / 0.8);
+  --tw-gradient-to: oklch(0.2 0.04 80 / 0.9);
+  border-color: oklch(0.5 0.1 80 / 0.5);
+}
+@utility role-gradient-doppelganger {
+  --tw-gradient-from: oklch(0.25 0.07 290 / 0.8);
+  --tw-gradient-to: oklch(0.18 0.06 290 / 0.9);
+  border-color: oklch(0.48 0.14 290 / 0.5);
+}
+@utility role-gradient-spectator {
+  --tw-gradient-from: oklch(0.22 0 0 / 0.8);
+  --tw-gradient-to: oklch(0.15 0 0 / 0.9);
+  border-color: oklch(0.45 0 0 / 0.5);
+}
+
+/* ── Role text color utilities ───────────────────── */
+@utility role-text-mafia {
+  color: oklch(0.7 0.18 25);
+}
+@utility role-text-doctor {
+  color: oklch(0.72 0.14 150);
+}
+@utility role-text-detective {
+  color: oklch(0.72 0.14 260);
+}
+@utility role-text-villager {
+  color: oklch(0.77 0.1 80);
+}
+@utility role-text-doppelganger {
+  color: oklch(0.72 0.16 290);
+}
+@utility role-text-spectator {
+  color: oklch(0.65 0 0);
+}

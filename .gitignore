@@ -14,3 +14,11 @@ next.user-config.*
 node_modules/
 .next/
 .DS_Store
+
+#AI
+.agents/
+.github/agents/*
+.github/prompts/*
+
+#workspace
+mafia-v2-app.code-workspace
